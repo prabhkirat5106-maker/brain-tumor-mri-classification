@@ -9,7 +9,9 @@ augmentation; see the main README) classifies it, then shows where it looked:
 - the predicted class with per-class probabilities
 - a **3D brain** you can rotate and zoom. The area the model flagged glows red. Hover or tap it for the tumor
   type, confidence, approximate location and rough size; hovering elsewhere names the brain region.
-  Buttons: X-ray (see-through brain), Slice (your scan floating in its own plane), Spin, Reset.
+  Buttons: X-ray (a glass brain with a scan plane you can sweep along the slice's own axis), Slice (your scan
+  floating in its own plane), Spin, Reset. A targeting reticle and callout mark the flagged area, and a readout
+  lists the detected view, the placement and the on-device inference time.
 - a 2D Grad-CAM overlay, and "Explain evidence for" any class, not only the top prediction
 
 There are two versions of the same pipeline:
