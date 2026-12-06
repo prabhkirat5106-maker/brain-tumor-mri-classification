@@ -573,13 +573,20 @@ function analyze() {
 
 async function analyzeNow() {
   if (!state.image) return;
+  $("#drop").classList.add("scanning");
+  try { return await analyzeImage(); } finally { $("#drop").classList.remove("scanning"); }
+}
+
+async function analyzeImage() {
   await state.ready;
   if (!state.cache) {
+    const t0 = performance.now();
     const gray = toGray(drawSquare(state.image));  // full image: view detection, overlay, 3D placement
     const hm = headMask(gray);
     const full = imageRGB(state.image);
     const box = headBox(full);                     // head crop: what the model sees
     state.cache = { gray, hm, box, geo: geometryFeatures(gray, hm), ...(await runModel(cropPixels(full, box))) };
+    state.cache.ms = performance.now() - t0;  // shown in the viewer's readout
   }
   const c = state.cache;
   const probs = softmax(c.logits);
@@ -614,7 +621,7 @@ async function analyzeNow() {
 
   const base = {
     nonce: Date.now(), view, view_conf: conf, view_text: vtext, plane: loc.plane,
-    slice: overlayCanvas(c.gray, cam, 0.55, 256).toDataURL("image/png"), top_label: PRETTY[CLASSES[top]],
+    slice: overlayCanvas(c.gray, cam, 0.55, 256).toDataURL("image/png"), top_label: PRETTY[CLASSES[top]], ms: c.ms,
   };
   const payload = loc.pos ? {
     ...base, state: "tumor", label: PRETTY[cls], color: ACCENT[cls], conf: probs[target], is_top: target === top,
